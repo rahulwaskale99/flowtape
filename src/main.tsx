@@ -66,7 +66,9 @@ function Studio() {
   const pages = Math.ceil(visible.length / size)
   const currentPage = Math.max(0, Math.min(pages - 1, page))
   useEffect(() => setPage(0), [filter, input, original])
-  useEffect(() => table.current?.scrollTo(0, 0), [currentPage, filter, input, original])
+  useEffect(() => {
+    if (table.current) table.current.scrollTop = 0
+  }, [currentPage, filter, input, original])
   const errors = rows.filter((r) => r.enabled && r.status >= 400).length
   const open = (name: string) => {
     play(false)

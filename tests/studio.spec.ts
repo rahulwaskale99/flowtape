@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+test.afterEach(async ({ page }) => {
+  expect((await page.pageErrors()).map((e) => e.message)).toEqual([])
+})
 test.beforeEach(async ({ page }) => {
   await page.goto('./')
 })
@@ -62,4 +65,28 @@ test('phone layout has an accessible inspector and no horizontal overflow', asyn
   await page.getByText('Back to requests').click()
   await expect(page.locator('aside')).toBeHidden()
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(375)
+})
+
+test('paging a large capture preserves state and filtering resets the page', async ({ page }) => {
+  const entries = Array.from({ length: 88 }, (_, i) => ({
+    time: 30,
+    request: { method: 'GET', url: 'https://example.invalid/api/part-' + i },
+    response: { status: i === 0 ? 404 : 200, content: { text: '{}', mimeType: 'application/json' } },
+  }))
+  await page.getByText('Import HAR').click()
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({
+      name: 'batch.har',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ log: { entries } })),
+    })
+  await page.getByText('Import session').click()
+  await expect(page.locator('.req')).toHaveCount(75)
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.locator('.req')).toHaveCount(13)
+  await page.getByLabel('Filter type').selectOption('Errors')
+  await expect(page.locator('.req')).toHaveCount(1)
+  await page.getByLabel('Filter type').selectOption('All')
+  await expect(page.locator('.req').first()).toContainText('part-0')
 })
