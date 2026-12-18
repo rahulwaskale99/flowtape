@@ -1,3 +1,5 @@
+<p align="center"><a href="https://github.com/rahulwaskale99"><img src="https://raw.githubusercontent.com/rahulwaskale99/rahulwaskale99/main/gallery/signature.svg" width="145" alt="waskel_ji"></a><br><sub>flowtape &nbsp; · &nbsp; <a href="https://rahulwaskale99.github.io/stressframe/?guide=flowtape">Quick start &amp; optional AI help</a></sub></p>
+
 <div align="center">
   <img src="public/mark.svg" width="50" alt="">
   <h1>FlowTape</h1>
